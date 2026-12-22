@@ -32,3 +32,8 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
+
+## Ustalenia do wdrożenia (makieta 0.2 jeszcze ich nie ma)
+Użytkownik zbiera uwagi. Nie zmieniać makiety, dopóki o to nie poprosi.
+- Własny typ: brakuje wyboru sposobu liczenia. Dodać **Seria** (potknięcie zeruje licznik) albo **Kropki** (nic się nie zeruje), tak jak w celach tak/nie.
+  - Propozycja Claude, niepotwierdzona: przy limicie tygodniowym lub miesięcznym jedna kropka to jeden tydzień lub miesiąc.
