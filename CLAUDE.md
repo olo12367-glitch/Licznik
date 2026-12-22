@@ -43,3 +43,8 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
+
+## Ustalenia do wdrożenia (aplikacja 1.0.0 jeszcze ich nie ma)
+- „Cel ilościowy” i całe „Pilnuję limitu” (limit, czas telefonu): usunąć z formularza wybór „Jak liczyć wynik” (Kropki / Seria). Formularz ma wyglądać jak w makiecie. Wybór zostaje tylko w „Udało się lub nie” i we własnym typie.
+- Kafelek tych celów jak w makiecie: pasek z dzisiejszą wartością i seria. Do potwierdzenia: czy przy dziennym limicie pod paskiem zostają też kropki (wcześniejsza prośba przy „2 kawy dziennie”).
+- Mniejszy APK (ok. 26 zamiast 58 MB): tylko arm64. Zaproponowane, niepotwierdzone.
