@@ -37,3 +37,5 @@ Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe
 Użytkownik zbiera uwagi. Nie zmieniać makiety, dopóki o to nie poprosi.
 - Własny typ: brakuje wyboru sposobu liczenia. Dodać **Seria** (potknięcie zeruje licznik) albo **Kropki** (nic się nie zeruje), tak jak w celach tak/nie.
   - Propozycja Claude, niepotwierdzona: przy limicie tygodniowym lub miesięcznym jedna kropka to jeden tydzień lub miesiąc.
+- Cele liczbowe dzienne (np. maks. 2 kawy, 1 h mediów społecznościowych): wpisuje się ilość, ale zamiast paska postępu kafelek pokazuje kropki. Dzień w limicie zielony, przekroczony czerwony.
+  - Propozycja Claude, niepotwierdzona: dzisiejsza ilość zostaje jako liczba nad kropkami (np. 1 / 2 kawy); przy limicie tygodniowym i miesięcznym pasek sumy zostaje, bo pokazuje, ile jeszcze można.
