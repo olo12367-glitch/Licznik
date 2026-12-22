@@ -33,3 +33,8 @@ Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe
 Użytkownik zbiera uwagi. Nie zmieniać makiety, dopóki o to nie poprosi.
 - Media społecznościowe: jeden ogólny cel z łącznym czasem, bez rozbijania na Facebooka, Instagram itp.
 - Własny typ: limit na dzień, tydzień lub miesiąc. Aplikacja sama sumuje wpisy i przelicza minuty na godziny.
+- Cele tak/nie (np. papierosy): kliknięcie na kafelku od razu pyta „Udało się” / „Nie udało się”. Nie zalicza dnia samo.
+- Cele tak/nie mają dwa rodzaje do wyboru:
+  1. **Seria**: licznik dni, potknięcie zeruje go do 0 (jak w makiecie).
+  2. **Kropki**: siatka kropek na cały okres (np. 30). Udany dzień zielony, nieudany czerwony, nic się nie zeruje. Wynik: udane / wszystkie, np. 20/30 dni.
+  - Propozycja Claude, niepotwierdzona: dzień bez wpisu to szara kropka; przy celu bez limitu kropki pokazują bieżący miesiąc.
