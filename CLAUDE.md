@@ -10,8 +10,8 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 
 ## Stan
 - [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo 1.0.0, APK z GitHub Actions
-- [ ] Etap 6: automatyczny pomiar czasu telefonu (UsageStats). Teraz czas wpisuje się ręcznie.
-- [ ] Etap 7: dopracowanie po testach na prawdziwym telefonie
+- Automatyczny pomiar czasu telefonu (UsageStats): **odrzucony przez użytkownika 2026-12-22**. Wszystko wpisuje się ręcznie, nie proponować ponownie.
+- [ ] Etap 6: dopracowanie po testach na prawdziwym telefonie
 
 ## Kod
 - `src/domain/`: czysta logika bez React (statusy, serie, kropki, pochwały, kopia). `src/data/`: magazyn, SQLite kv-store, powiadomienia, pliki. `src/ui/`: motyw i komponenty. `src/screens/`: ekrany. `App.tsx`: własna, prosta nawigacja (stos + dolne menu).
