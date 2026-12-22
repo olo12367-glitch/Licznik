@@ -28,3 +28,8 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
+
+## Ustalenia do wdrożenia (makieta jeszcze ich nie ma)
+Użytkownik zbiera uwagi. Nie zmieniać makiety, dopóki o to nie poprosi.
+- Media społecznościowe: jeden ogólny cel z łącznym czasem, bez rozbijania na Facebooka, Instagram itp.
+- Własny typ: limit na dzień, tydzień lub miesiąc. Aplikacja sama sumuje wpisy i przelicza minuty na godziny.
