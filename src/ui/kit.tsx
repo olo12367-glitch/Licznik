@@ -1,6 +1,7 @@
 import MCI from '@expo/vector-icons/MaterialCommunityIcons';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { BackHandler, Pressable, ScrollView, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 const dark = { bg: '#070b0a', card: '#121817', card2: '#1b2321', line: '#26302d', ink: '#f6faf8', dim: '#a3b0ab', green: '#2fdc78', btn: '#22cc69', onbtn: '#04210f', soft: '#0f3220', red: '#ff6b5e', onred: '#1d0300', track: '#2b3533' };
 export type Theme = typeof dark;
@@ -63,6 +64,15 @@ export function Head({ title, icon, back, right }: { title: string; icon?: strin
   return <Row style={{ minHeight: 48, marginBottom: 14 }}>{icon ? <Icon name={icon} size={30} color={t.green} /> : <IconBtn icon="arrow-left" label="Wstecz" on={back ?? nav.back} />}<Txt b size={26} style={{ flex: 1 }}>{title}</Txt>{right}</Row>;
 }
 export function Empty({ text }: { text: string }) { const t = useT(), nav = useNav(); return <Card style={{ alignItems: 'center', paddingVertical: 28 }}><Icon name="leaf" color={t.green} size={34} /><Txt c style={{ marginTop: 10 }}>{text}</Txt><Btn label="Dodaj cel" on={() => nav.push({ s: 'form' })} style={{ alignSelf: 'stretch' }} /></Card>; }
+// Wykres skuteczności 0-100% w czasie; przerwy w danych są pomijane
+export function Area({ data }: { data: { l: string; v: number | null }[] }) {
+  const t = useT(), X = (i: number) => 38 + i * 280 / (data.length - 1), Y = (v: number) => 140 - v * 125, pts = data.flatMap((d, i) => d.v == null ? [] : [[X(i), Y(d.v)]]), line = pts.map(p => p.join(' ')).join('L');
+  return <Svg viewBox="0 0 335 165" width="100%" style={{ aspectRatio: 335 / 165 }} accessibilityLabel="Skuteczność w czasie">
+    {[0, 0.5, 1].map(v => <G key={v}><Path d={`M38 ${Y(v)}H325`} stroke={t.line} /><SvgText x={32} y={Y(v) + 4} fontSize={12} fill={t.dim} textAnchor="end">{`${v * 100}%`}</SvgText></G>)}
+    {pts.length > 1 ? <><Path d={`M${pts[0][0]} 140L${line}L${pts[pts.length - 1][0]} 140Z`} fill={t.btn} opacity={0.25} /><Path d={`M${line}`} fill="none" stroke={t.green} strokeWidth={2.5} /></> : null}
+    {data.length < 13 || pts.length === 1 ? pts.map(([x, y]) => <Circle key={x} cx={x} cy={y} r={4} fill={t.green} />) : null}
+    {data.map((d, i) => d.l ? <SvgText key={i} x={X(i)} y={160} fontSize={12} fill={t.dim} textAnchor="middle">{d.l}</SvgText> : null)}</Svg>;
+}
 export function Bars({ data, line, fmt, max: top }: { max?: number; data: { l: string; v: number | null; bad?: boolean }[]; line?: number; fmt?: (v: number) => string }) {
   const t = useT(), H = 110, max = Math.max(top ?? 0, line ?? 0, ...data.map(d => d.v ?? 0)) || 1;
   return <View>

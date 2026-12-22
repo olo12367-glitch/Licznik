@@ -5,7 +5,7 @@ import { add, dm, fmtDate, MONTHS, WD, weekday } from '../domain/dates';
 import { days, n, pc } from '../domain/format';
 import { MILESTONES, monthStart, rate, stats } from '../domain/goals';
 import { Calendar } from '../ui/goal';
-import { Avatar, Bar, Bars, Btn, Card, Chip, Chips, Empty, Grow, H2, Head, Icon, Page, Row, Seg, Toggle, Txt, useNav, useT } from '../ui/kit';
+import { Area, Avatar, Bar, Btn, Card, Chip, Chips, Empty, Grow, H2, Head, Icon, Page, Row, Seg, Toggle, Txt, useNav, useT } from '../ui/kit';
 
 export function Stats() {
   const { db, day } = useStore(), t = useT(), nav = useNav(), [p, setP] = useState<'w' | 'm' | 'y'>('w'), gs = db.goals.filter(g => !g.archivedAt);
@@ -16,7 +16,7 @@ export function Stats() {
   const T = ({ a, l }: { a: string | number; l: string }) => <Card style={{ flex: 1 }}><Txt b g size={23}>{a}</Txt><Txt dim size={14}>{l}</Txt></Card>;
   return <Page><Head title="Statystyki" icon="chart-bar" /><Seg opts={[['w', 'Tydzień'], ['m', 'Miesiąc'], ['y', 'Rok']]} v={p} on={setP} />
     <Row><T a={pc(all.rate)} l="Skuteczność" /><T a={gs.length} l="Aktywne cele" /></Row><Row><T a={days(Math.max(...ss.map(s => s.bestMile)))} l="Najlepszy wynik" /><T a={all.ok} l="Sukcesy" /></Row>
-    <Card><Txt b style={{ marginBottom: 8 }}>Skuteczność w czasie</Txt><Bars data={b.map(x => ({ l: x.l, v: rate(gs, db.entries, x.a, x.z, day).rate }))} max={1} fmt={p === 'w' ? pc : undefined} /></Card>
+    <Card><Txt b style={{ marginBottom: 8 }}>Skuteczność w czasie</Txt><Area data={b.map(x => ({ l: x.l, v: rate(gs, db.entries, x.a, x.z, day).rate }))} /></Card>
     {saved ? <Card><Row><Icon name="piggy-bank" color={t.green} /><Grow><Txt>Zaoszczędzone łącznie</Txt></Grow><Txt b g>{n(saved)} {db.settings.currency}</Txt></Row></Card> : null}
     <H2>Każdy cel</H2><Card style={{ paddingVertical: 4 }}>{gs.map(g => { const r = rate([g], db.entries, b[0].a, day, day).rate; return <Pressable key={g.id} accessibilityRole="button" onPress={() => nav.push({ s: 'goal', id: g.id, tab: 's' })}><Row style={{ paddingVertical: 10 }}><Avatar icon={g.icon} color={g.color} /><Grow><Txt>{g.name}</Txt><Bar v={r ?? 0} /></Grow><Txt b>{pc(r)}</Txt></Row></Pressable>; })}</Card></Page>;
 }

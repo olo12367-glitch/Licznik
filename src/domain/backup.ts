@@ -1,5 +1,5 @@
 import { today } from './dates';
-import { isQty, per, status, value } from './goals';
+import { canPickView, isQty, per, status, value } from './goals';
 import type { Db, Entries, Goal } from './types';
 
 export const UNITS = ['min', 'szt.', 'razy', 'l', 'ml', 'szklanki', 'km', 'kroki', 'strony', 'kcal', 'kg', 'zł'];
@@ -28,7 +28,7 @@ export function restore(text: string): Db {
     const period = oneOf(o.period, ['day', 'week', 'month'], 'day');
     const g: Goal = {
       id: o.id, name: o.name, icon: String(o.icon ?? 'leaf'), color: o.color, note: String(o.note ?? ''), kind: oneOf(o.kind, ['avoid', 'do', 'limit'], 'do'), track,
-      view: o.view ? oneOf(o.view, ['streak', 'dots'], 'streak') : o.track === 'dots' || (isQty({ track }) && period === 'day') ? 'dots' : 'streak',
+      view: !canPickView(track) ? 'streak' : o.view ? oneOf(o.view, ['streak', 'dots'], 'streak') : o.track === 'dots' || (track === 'custom' && period === 'day') ? 'dots' : 'streak',
       direction: oneOf(o.direction, ['min', 'max'], 'max'), period, target: isNum(o.target) ? o.target : 0, unit: String(o.unit ?? ''), step: isNum(o.step) && o.step > 0 ? o.step : 1,
       weekdays: Array.isArray(o.weekdays) && o.weekdays.length ? o.weekdays.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) < 7) : null, sumGoal: isNum(o.sumGoal) ? o.sumGoal : 0,
       start: o.start, days: Number.isInteger(o.days) && o.days > 0 ? o.days : null, end: dayOr(o.end), reminder: HM.test(o.reminder) ? o.reminder : null, money: isNum(o.money) ? o.money : 0,

@@ -45,4 +45,8 @@ test('kopia: pełny obieg, import z makiety, odrzucenie śmieci', () => {
   const m = restore(JSON.stringify({ version: 1, settings: {}, goals: [{ id: 'a', name: 'S', color: '#22c55e', kind: 'avoid', track: 'dots', start: T, days: 30 }], entries: {} })); assert.deepEqual([m.goals[0].track, m.goals[0].view], ['streak', 'dots']);
   for (const bad of ['x', '{}', '{"version":2,"goals":[{}],"entries":{}}']) assert.throws(() => restore(bad));
 });
+test('limit i cel ilościowy z wersji 1.0.0 wracają do paska, historia zostaje', () => {
+  const db: Db = { ...blank(), goals: [g({ id: 'a', track: 'limit', view: 'dots', target: 2 }), g({ id: 'b', kind: 'limit', track: 'check', view: 'dots' })], entries: { a: { [T]: { v: 1 } }, b: {} } }, x = restore(JSON.stringify(db));
+  assert.deepEqual(x.goals.map(y => y.view), ['streak', 'dots']); assert.deepEqual(x.entries, db.entries);
+});
 test('formaty', () => { assert.equal(time(80), '1 h 20 min'); assert.equal(n(12500.5), '12 500,5'); assert.equal(n(1.25), '1,25'); });

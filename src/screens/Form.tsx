@@ -5,7 +5,7 @@ import { change, getDb, say, uid } from '../data/store';
 import { add, fmtDate, today, WD } from '../domain/dates';
 import { n, num, time } from '../domain/format';
 import { dir, isQty, reached, stats } from '../domain/goals';
-import type { Goal, Kind, Track } from '../domain/types';
+import type { Goal, Kind, Track, View as GoalView } from '../domain/types';
 import { pickDate, pickTime } from '../ui/dates';
 import { Btn, Card, Chip, Chips, Field, Grow, Head, Icon, Label, Page, Pick, Row, Seg, Toggle, Txt, useBack, useNav, useT } from '../ui/kit';
 import { COLORS, ICONS, PRESETS } from './presets';
@@ -13,9 +13,12 @@ import { COLORS, ICONS, PRESETS } from './presets';
 const KINDS: [Kind, string, string][] = [['avoid', 'cancel', 'Nie robię czegoś'], ['do', 'check-bold', 'Robię coś'], ['limit', 'speedometer', 'Pilnuję limitu']];
 const TRACKS: Record<Track, [string, string, string]> = {
   streak: ['check-circle-outline', 'Udało się lub nie', 'Codziennie jedno pytanie'], check: ['check-circle-outline', 'Udało się lub nie', 'Codziennie jedno pytanie'],
-  limit: ['gauge', 'Limit', 'Np. maks. 2 kawy dziennie'], target: ['target', 'Cel ilościowy', 'Np. 30 minut spaceru'], phone: ['cellphone', 'Czas telefonu', 'Np. media społecznościowe, łącznie'], custom: ['tune', 'Własny typ', 'Jednostka, zasada, okres i dni tygodnia'],
+  limit: ['gauge', 'Wpisuję ilość', 'Np. ile kaw było danego dnia'], target: ['target', 'Cel ilościowy', 'Np. 30 minut spaceru'], phone: ['cellphone', 'Czas telefonu', 'Np. media społecznościowe, łącznie'], custom: ['tune', 'Własny typ', 'Jednostka, zasada, okres i dni tygodnia'],
 };
-const BY: Record<Kind, Track[]> = { avoid: ['streak', 'custom'], do: ['check', 'target', 'custom'], limit: ['limit', 'phone', 'custom'] };
+const BY: Record<Kind, Track[]> = { avoid: ['streak', 'custom'], do: ['check', 'target', 'custom'], limit: ['limit', 'check', 'phone', 'custom'] };
+// Przy limicie „udało się lub nie” to zawsze kropki, bez dodatkowego pytania
+const viewFor = (kind: Kind, track: Track): GoalView => track === 'custom' || (kind === 'limit' && track === 'check') ? 'dots' : 'streak';
+const subFor = (kind: Kind, track: Track) => kind === 'limit' && track === 'check' ? 'Kropka za każdy dzień, bez wpisywania ilości' : TRACKS[track][2];
 const str = (v: number) => v ? String(v).replace('.', ',') : '';
 type Draft = Omit<Goal, 'target' | 'step' | 'money' | 'sumGoal'> & { target: string; th: string; tm: string; step: string; money: string; sum: string; dur: string; other: boolean; wd: boolean };
 function init(id?: string, preset?: string): Draft {
@@ -50,8 +53,8 @@ export function Form({ id, preset }: { id?: string; preset?: string }) {
   const title = id ? 'Edytuj cel' : 'Nowy cel', E = err ? <Txt r b style={{ marginTop: 10 }}>{err}</Txt> : null;
   if (step === 1) return <Page key="1"><Head title={title} />
     <Field label="Nazwa celu" value={d.name} onChangeText={name => up({ name })} placeholder="Np. Bez słodyczy" maxLength={60} />
-    <Label>Rodzaj celu</Label><Row style={{ gap: 8, alignItems: 'stretch' }}>{KINDS.map(([k, i, l]) => <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: d.kind === k }} onPress={() => up({ kind: k, track: BY[k][0], direction: k === 'do' ? 'min' : 'max', view: k === 'limit' ? 'dots' : 'streak' })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 4, borderRadius: 14, borderWidth: 2, borderColor: d.kind === k ? t.green : t.line, backgroundColor: d.kind === k ? t.soft : t.card }}><Icon name={i} /><Txt b c size={15}>{l}</Txt></Pressable>)}</Row>
-    <Label>Sposób monitorowania</Label>{BY[d.kind].map(k => <Pick key={k} icon={TRACKS[k][0]} title={TRACKS[k][1]} sub={TRACKS[k][2]} sel={d.track === k} on={() => up({ track: k, view: isQty({ track: k }) ? 'dots' : d.view })} />)}
+    <Label>Rodzaj celu</Label><Row style={{ gap: 8, alignItems: 'stretch' }}>{KINDS.map(([k, i, l]) => <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: d.kind === k }} onPress={() => up({ kind: k, track: BY[k][0], direction: k === 'do' ? 'min' : 'max', view: viewFor(k, BY[k][0]) })} style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, paddingHorizontal: 4, borderRadius: 14, borderWidth: 2, borderColor: d.kind === k ? t.green : t.line, backgroundColor: d.kind === k ? t.soft : t.card }}><Icon name={i} /><Txt b c size={15}>{l}</Txt></Pressable>)}</Row>
+    <Label>Sposób monitorowania</Label>{BY[d.kind].map(k => <Pick key={k} icon={TRACKS[k][0]} title={TRACKS[k][1]} sub={subFor(d.kind, k)} sel={d.track === k} on={() => { if (k !== d.track) up({ track: k, view: viewFor(d.kind, k) }); }} />)}
     {q ? <>
       {custom ? <><Label>Zasada</Label><Seg opts={[['min', 'Co najmniej'], ['max', 'Nie więcej niż']]} v={d.direction} on={direction => up({ direction })} /></> : null}
       <Label>{min ? 'Cel na' : 'Limit na'}</Label><Seg opts={[['day', 'Dzień'], ['week', 'Tydzień'], ['month', 'Miesiąc']]} v={d.period} on={period => up({ period })} />
@@ -64,9 +67,9 @@ export function Form({ id, preset }: { id?: string; preset?: string }) {
         <Field label={`Jedno dotknięcie „+” dodaje (${mins ? 'min' : d.unit || 'jednostki'}, opcjonalnie)`} value={d.step} onChangeText={x => up({ step: x })} keyboardType="decimal-pad" placeholder="Dobierze się samo" />
         <Field label={`Cel łączny (${mins ? 'godz.' : d.unit || 'jednostki'}, opcjonalnie)`} value={d.sum} onChangeText={sum => up({ sum })} keyboardType="decimal-pad" placeholder="Np. 500 przez cały okres" />
       </> : null}</> : null}
-    <Label>Jak liczyć wynik</Label>
+    {custom || (!q && d.kind !== 'limit') ? <><Label>Jak liczyć wynik</Label>
     <Pick icon="dots-grid" title="Kropki" sub={`Zielona lub czerwona za każdy ${q && d.period !== 'day' ? (d.period === 'week' ? 'tydzień' : 'miesiąc') : 'dzień'}, nic się nie zeruje`} sel={d.view === 'dots'} on={() => up({ view: 'dots' })} />
-    <Pick icon="fire" title="Seria" sub="Potknięcie zeruje licznik do 0" sel={d.view === 'streak'} on={() => up({ view: 'streak' })} />
+    <Pick icon="fire" title="Seria" sub="Potknięcie zeruje licznik do 0" sel={d.view === 'streak'} on={() => up({ view: 'streak' })} /></> : null}
     {E}<Btn label="Dalej" on={next} /></Page>;
   return <Page key="2"><Head title={title} back={back} />
     <Label>Czas trwania</Label><Chips>{[['7', '7 dni'], ['30', '30 dni'], ['60', '60 dni'], ['90', '90 dni'], ['0', 'Bez limitu'], ['date', 'Do daty']].map(([k, l]) => <Chip key={k} label={l} sel={d.dur === k} style={{ flexGrow: 1, flexBasis: '30%' }} on={() => up({ dur: k, ...(k === 'date' && !d.end && { end: add(d.start, 29) }) })} />)}</Chips>

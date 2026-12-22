@@ -1,9 +1,11 @@
 // Czysta logika: statusy, serie, kropki, statystyki. Nic tu nie zapisujemy ani nie rysujemy.
 import { add, diff, earliest, key, monthEnd, parse, weekday } from './dates';
-import type { Db, Entries, Entry, Goal, Period, Status } from './types';
+import type { Db, Entries, Entry, Goal, Period, Status, Track } from './types';
 
 export const MILESTONES = [7, 14, 30, 60, 90];
 export const isQty = (g: Pick<Goal, 'track'>) => g.track !== 'streak' && g.track !== 'check';
+// Limit, cel ilościowy i czas telefonu zawsze mają pasek i serię; kropki tylko w tak/nie i we własnym typie
+export const canPickView = (t: Track) => t === 'streak' || t === 'check' || t === 'custom';
 export const dir = (g: Pick<Goal, 'track' | 'direction'>) => g.track === 'target' ? 'min' : g.track === 'custom' ? g.direction : 'max';
 export const per = (g: Pick<Goal, 'track' | 'period'>): Period => isQty(g) ? g.period : 'day';
 export const base = (g: Goal) => g.restartAt || g.start;

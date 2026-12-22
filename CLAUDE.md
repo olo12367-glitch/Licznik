@@ -9,7 +9,7 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - Żadnych atrap: każdy przycisk ma działać.
 
 ## Stan
-- [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo 1.0.0, APK z GitHub Actions
+- [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo 1.0.1, APK z GitHub Actions
 - Automatyczny pomiar czasu telefonu (UsageStats): **odrzucony przez użytkownika 2026-12-22**. Wszystko wpisuje się ręcznie, nie proponować ponownie.
 - [ ] Etap 6: dopracowanie po testach na prawdziwym telefonie
 
@@ -21,7 +21,7 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - API Expo zmienia się co wersję: przed użyciem sprawdzić dokumentację SDK 58.
 
 ## APK
-- Każdy push zmieniający aplikację buduje APK w Actions (`.github/workflows/apk.yml`). Folder `android/` powstaje z `app.json`, nie jest w repo.
+- Każdy push zmieniający aplikację buduje APK w Actions (`.github/workflows/apk.yml`). Tylko arm64 (nowsze telefony), ok. 26 MB. Folder `android/` powstaje z `app.json`, nie jest w repo.
 - Wydanie: podnieść `version` i `android.versionCode` w `app.json`, sprawdzić APK z Actions, dodać go do GitHub Releases.
 - Podpis: klucz testowy z szablonu Expo, żeby aktualizacje instalowały się na starej wersji. Do Sklepu Play potrzebny własny klucz; zmiana klucza wymaga odinstalowania aplikacji (najpierw kopia zapasowa).
 
@@ -30,21 +30,18 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - Cele tak/nie (`streak`, `check`): kliknięcie zawsze pyta „Udało się” / „Nie udało się”, nigdy nie zalicza dnia samo.
 - Cele liczbowe (`limit`, `target`, `phone`, `custom`): `period` = `day` | `week` (pn-nd) | `month`. Wpisuje się wartość dnia, aplikacja sumuje okres.
   - Limit: przekroczenie od razu daje niepowodzenie, sukces tygodnia lub miesiąca zapada po końcu okresu. Cel „co najmniej”: niepełny okres na początku i końcu nie jest porażką.
-- Każdy cel ma `view`, sposób liczenia wyniku:
+- Sposób liczenia wyniku (`view`) wybiera się tylko w celach tak/nie i we własnym typie:
   - **Seria** (`streak`): potknięcie zeruje licznik, nie historię. Przy „nie robię” minione dni bez wpisu liczą się jako udane.
   - **Kropki** (`dots`): zielona, czerwona, szara bez wpisu. Nic się nie zeruje, wynik np. 20/30. Jedna kropka = dzień, tydzień lub miesiąc. Bez limitu dni widać bieżący miesiąc.
-- Cele liczbowe domyślnie mają kropki. Dzienne: kropki zamiast paska, dzisiejsza liczba nad nimi. Tygodniowe i miesięczne: pasek sumy zostaje.
+- „Pilnuję limitu”: do wyboru „Wpisuję ilość” (`limit`: dzisiejsza ilość, pasek, seria) albo „Udało się lub nie” (`check`, zawsze kropki). Bez pytania o Kropki lub Serię.
+- Cel ilościowy i czas telefonu: zawsze pasek i seria, jak w makiecie.
 - Własny typ ma dodatkowo: dni tygodnia (`weekdays`), krok przycisku „+” (`step`), cel łączny (`sumGoal`).
 - Czas zapisujemy w minutach, pokazujemy jako „1 h 20 min”, limit podaje się w godzinach i minutach.
 - Media społecznościowe (`phone`): jeden cel z łącznym czasem, bez podziału na aplikacje.
 - Restart ustawia `restartAt`; historia zostaje. Kamienie 7/14/30/60/90: seria w dniach, w kropkach liczba udanych dni.
 - Pochwały: krótkie po każdym sukcesie (losowe, bez powtórki), pełny ekran przy kamieniach, połowie i końcu celu. Po niepowodzeniu wsparcie, nigdy nagana. Można wyłączyć w Ustawieniach. Teksty bez form zależnych od płci.
 - Daty to lokalne `RRRR-MM-DD`, nigdy `toISOString()`.
+- Statystyki mają wyglądać jak w makiecie (wykres liniowy skuteczności). Suma, średnia, najwięcej i najmniej tylko we własnym typie.
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
-
-## Ustalenia do wdrożenia (aplikacja 1.0.0 jeszcze ich nie ma)
-- „Cel ilościowy” i całe „Pilnuję limitu” (limit, czas telefonu): usunąć z formularza wybór „Jak liczyć wynik” (Kropki / Seria). Formularz ma wyglądać jak w makiecie. Wybór zostaje tylko w „Udało się lub nie” i we własnym typie.
-- Kafelek tych celów jak w makiecie: pasek z dzisiejszą wartością i seria. Do potwierdzenia: czy przy dziennym limicie pod paskiem zostają też kropki (wcześniejsza prośba przy „2 kawy dziennie”).
-- Mniejszy APK (ok. 26 zamiast 58 MB): tylko arm64. Zaproponowane, niepotwierdzone.
