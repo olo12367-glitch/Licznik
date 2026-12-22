@@ -41,10 +41,10 @@ export function Chip({ label, icon, on, sel, style, color }: { label?: string; i
 export const Chips = ({ children }: P) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
 export const Seg = <V extends string>({ opts, v, on }: { opts: readonly (readonly [V, string])[]; v: V; on: (v: V) => void }) =>
   <Row style={{ gap: 8, marginBottom: 14 }}>{opts.map(([k, l]) => <Chip key={k} label={l} sel={k === v} on={() => on(k)} style={{ flex: 1, paddingHorizontal: 4 }} />)}</Row>;
-export function Pick({ icon, title, sub, sel, on }: { icon?: string; title: string; sub?: string; sel: boolean; on: () => void }) {
+export function Pick({ icon, title, sub, sel, on }: { icon?: string; title: string; sub?: string; sel?: boolean; on: () => void }) {
   const t = useT();
-  return <Pressable accessibilityRole="radio" accessibilityState={{ checked: sel }} onPress={on} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, padding: 12, marginBottom: 8, borderRadius: 14, borderWidth: 2, borderColor: sel ? t.green : t.line, backgroundColor: sel ? t.soft : t.card }}>
-    {icon ? <Icon name={icon} /> : null}<Grow><Txt b>{title}</Txt>{sub ? <Txt dim size={14}>{sub}</Txt> : null}</Grow><Icon name={sel ? 'radiobox-marked' : 'radiobox-blank'} color={t.green} /></Pressable>;
+  return <Pressable accessibilityRole={sel == null ? 'button' : 'radio'} accessibilityState={sel == null ? undefined : { checked: sel }} onPress={on} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, padding: 12, marginBottom: 8, borderRadius: 14, borderWidth: 2, borderColor: sel ? t.green : t.line, backgroundColor: sel ? t.soft : t.card }}>
+    {icon ? <Icon name={icon} /> : null}<Grow><Txt b>{title}</Txt>{sub ? <Txt dim size={14}>{sub}</Txt> : null}</Grow><Icon name={sel == null ? 'chevron-right' : sel ? 'radiobox-marked' : 'radiobox-blank'} color={t.green} /></Pressable>;
 }
 export const Bar = ({ v, bad }: { v: number; bad?: boolean }) => { const t = useT(); return <View style={{ height: 8, borderRadius: 8, backgroundColor: t.track, overflow: 'hidden', marginTop: 7, marginBottom: 4 }}><View style={{ height: 8, borderRadius: 8, backgroundColor: bad ? t.red : t.btn, width: `${Math.max(0, Math.min(100, v * 100))}%` }} /></View>; };
 export function Toggle({ on, set, label }: { on: boolean; set: () => void; label: string }) {
@@ -63,13 +63,13 @@ export function Head({ title, icon, back, right }: { title: string; icon?: strin
   return <Row style={{ minHeight: 48, marginBottom: 14 }}>{icon ? <Icon name={icon} size={30} color={t.green} /> : <IconBtn icon="arrow-left" label="Wstecz" on={back ?? nav.back} />}<Txt b size={26} style={{ flex: 1 }}>{title}</Txt>{right}</Row>;
 }
 export function Empty({ text }: { text: string }) { const t = useT(), nav = useNav(); return <Card style={{ alignItems: 'center', paddingVertical: 28 }}><Icon name="leaf" color={t.green} size={34} /><Txt c style={{ marginTop: 10 }}>{text}</Txt><Btn label="Dodaj cel" on={() => nav.push({ s: 'form' })} style={{ alignSelf: 'stretch' }} /></Card>; }
-export function Bars({ data, line, fmt }: { data: { l: string; v: number | null; bad?: boolean }[]; line?: number; fmt?: (v: number) => string }) {
-  const t = useT(), H = 110, max = Math.max(line ?? 0, ...data.map(d => d.v ?? 0)) || 1;
+export function Bars({ data, line, fmt, max: top }: { max?: number; data: { l: string; v: number | null; bad?: boolean }[]; line?: number; fmt?: (v: number) => string }) {
+  const t = useT(), H = 110, max = Math.max(top ?? 0, line ?? 0, ...data.map(d => d.v ?? 0)) || 1;
   return <View>
     <View style={{ height: H + 18, flexDirection: 'row', alignItems: 'flex-end', gap: data.length > 12 ? 2 : 6 }}>
       {data.map((d, i) => <View key={i} style={{ flex: 1, alignItems: 'center' }}>{fmt && d.v != null ? <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 11, color: t.dim }}>{fmt(d.v)}</Text> : null}<View style={{ width: '78%', height: d.v == null ? 0 : Math.max(3, d.v / max * H), borderRadius: 4, backgroundColor: d.bad ? t.red : t.btn }} /></View>)}
       {line != null ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: line / max * H, borderTopWidth: 1, borderColor: t.ink, borderStyle: 'dashed' }} /> : null}
     </View>
-    <View style={{ flexDirection: 'row', gap: data.length > 12 ? 2 : 6, marginTop: 6 }}>{data.map((d, i) => <View key={i} style={{ flex: 1, alignItems: 'center' }}>{d.l ? <Text numberOfLines={1} style={{ fontSize: 11, color: t.dim, width: 40, textAlign: 'center' }}>{d.l}</Text> : null}</View>)}</View>
+    <View style={{ flexDirection: 'row', gap: data.length > 12 ? 2 : 6, marginTop: 6 }}>{data.map((d, i) => <View key={i} style={{ flex: 1, flexDirection: 'row', justifyContent: 'center' }}>{d.l ? <Text numberOfLines={1} style={{ fontSize: 11, color: t.dim, width: 40, maxWidth: 40, flexShrink: 0, textAlign: 'center' }}>{d.l}</Text> : null}</View>)}</View>
   </View>;
 }

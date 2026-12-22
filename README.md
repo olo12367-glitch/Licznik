@@ -2,4 +2,6 @@
 
 Minimalistyczny tracker nawyków, postanowień i celów na Androida. Bez konta, dane zostają na urządzeniu.
 
-Obecnie: działająca makieta. Otwórz `makieta/index.html` w przeglądarce. Plan: [docs/ETAPY.md](docs/ETAPY.md).
+**Pobierz APK:** [najnowsze wydanie](https://github.com/olo12367-glitch/Licznik/releases/latest). Android zapyta o zgodę na instalację spoza Sklepu Play.
+
+Dla programistów: `npm install`, `npm run check`, `npm run web`. Plan: [docs/ETAPY.md](docs/ETAPY.md).

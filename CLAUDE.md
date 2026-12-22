@@ -9,21 +9,32 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - Żadnych atrap: każdy przycisk ma działać.
 
 ## Stan
-- [x] Etap 0: działająca makieta 0.2 w `makieta/`
-- [ ] Etapy 1-7: `docs/ETAPY.md` (czekają na „robimy”)
+- [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo 1.0.0, APK z GitHub Actions
+- [ ] Etap 6: automatyczny pomiar czasu telefonu (UsageStats). Teraz czas wpisuje się ręcznie.
+- [ ] Etap 7: dopracowanie po testach na prawdziwym telefonie
 
-## Makieta
-- `logic.js`: czysta logika bez UI, wzorzec dla `src/domain/`. `app.js`: ekrany. `index.html`: style.
-- Testy: `node --test makieta/logic.test.js`. Podgląd: otwórz `makieta/index.html` (ikony wymagają internetu).
-- Ikony: Material Design Icons, te same nazwy co `MaterialCommunityIcons` w Expo.
+## Kod
+- `src/domain/`: czysta logika bez React (statusy, serie, kropki, pochwały, kopia). `src/data/`: magazyn, SQLite kv-store, powiadomienia, pliki. `src/ui/`: motyw i komponenty. `src/screens/`: ekrany. `App.tsx`: własna, prosta nawigacja (stos + dolne menu).
+- Cała zmiana danych idzie przez `change()` / `setDay()` w `src/data/store.ts` (zapis i „Cofnij”).
+- Zapis czyta `restore()` z `src/domain/backup.ts`, ta sama funkcja co przywracanie kopii. Nowe pole celu: dodać w `types.ts` i z wartością domyślną w `restore()`, inaczej zniknie po restarcie.
+- Sprawdzenie: `npm run check` (typy i testy). Podgląd w przeglądarce: `npm run web` (bez powiadomień, plików i wyboru daty).
+- API Expo zmienia się co wersję: przed użyciem sprawdzić dokumentację SDK 58.
+
+## APK
+- Każdy push zmieniający aplikację buduje APK w Actions (`.github/workflows/apk.yml`). Folder `android/` powstaje z `app.json`, nie jest w repo.
+- Wydanie: podnieść `version` i `android.versionCode` w `app.json`, sprawdzić APK z Actions, dodać go do GitHub Releases.
+- Podpis: klucz testowy z szablonu Expo, żeby aktualizacje instalowały się na starej wersji. Do Sklepu Play potrzebny własny klucz; zmiana klucza wymaga odinstalowania aplikacji (najpierw kopia zapasowa).
 
 ## Reguły domenowe
 - Jeden model: `goals[]` + `entries[goalId][RRRR-MM-DD] = { s?: 'ok'|'fail', v?: liczba }`. Statusy i statystyki są zawsze wyliczane, nigdy zapisywane.
-- Cele tak/nie: kliknięcie zawsze pyta „Udało się” / „Nie udało się”, nigdy nie zalicza dnia samo.
-  - **Seria** (`streak` dla „nie robię”, `check` dla „robię”): potknięcie zeruje licznik, nie historię. W `streak` minione dni bez wpisu liczą się jako udane, w `check` przerywają serię.
-  - **Kropki** (`dots`): zielona, czerwona, szara bez wpisu. Nic się nie zeruje, wynik np. 20/30 dni. Bez limitu (lub powyżej 100 dni) widać bieżący miesiąc.
+- Cele tak/nie (`streak`, `check`): kliknięcie zawsze pyta „Udało się” / „Nie udało się”, nigdy nie zalicza dnia samo.
 - Cele liczbowe (`limit`, `target`, `phone`, `custom`): `period` = `day` | `week` (pn-nd) | `month`. Wpisuje się wartość dnia, aplikacja sumuje okres.
-  - Limit: przekroczenie od razu daje niepowodzenie, sukces zapada po końcu okresu. Cel „co najmniej”: niepełny tydzień lub miesiąc na początku i końcu nie jest porażką.
+  - Limit: przekroczenie od razu daje niepowodzenie, sukces tygodnia lub miesiąca zapada po końcu okresu. Cel „co najmniej”: niepełny okres na początku i końcu nie jest porażką.
+- Każdy cel ma `view`, sposób liczenia wyniku:
+  - **Seria** (`streak`): potknięcie zeruje licznik, nie historię. Przy „nie robię” minione dni bez wpisu liczą się jako udane.
+  - **Kropki** (`dots`): zielona, czerwona, szara bez wpisu. Nic się nie zeruje, wynik np. 20/30. Jedna kropka = dzień, tydzień lub miesiąc. Bez limitu dni widać bieżący miesiąc.
+- Cele liczbowe domyślnie mają kropki. Dzienne: kropki zamiast paska, dzisiejsza liczba nad nimi. Tygodniowe i miesięczne: pasek sumy zostaje.
+- Własny typ ma dodatkowo: dni tygodnia (`weekdays`), krok przycisku „+” (`step`), cel łączny (`sumGoal`).
 - Czas zapisujemy w minutach, pokazujemy jako „1 h 20 min”, limit podaje się w godzinach i minutach.
 - Media społecznościowe (`phone`): jeden cel z łącznym czasem, bez podziału na aplikacje.
 - Restart ustawia `restartAt`; historia zostaje. Kamienie 7/14/30/60/90: seria w dniach, w kropkach liczba udanych dni.
@@ -32,10 +43,3 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
-
-## Ustalenia do wdrożenia (makieta 0.2 jeszcze ich nie ma)
-Użytkownik zbiera uwagi. Nie zmieniać makiety, dopóki o to nie poprosi.
-- Własny typ: brakuje wyboru sposobu liczenia. Dodać **Seria** (potknięcie zeruje licznik) albo **Kropki** (nic się nie zeruje), tak jak w celach tak/nie.
-  - Propozycja Claude, niepotwierdzona: przy limicie tygodniowym lub miesięcznym jedna kropka to jeden tydzień lub miesiąc.
-- Cele liczbowe dzienne (np. maks. 2 kawy, 1 h mediów społecznościowych): wpisuje się ilość, ale zamiast paska postępu kafelek pokazuje kropki. Dzień w limicie zielony, przekroczony czerwony.
-  - Propozycja Claude, niepotwierdzona: dzisiejsza ilość zostaje jako liczba nad kropkami (np. 1 / 2 kawy); przy limicie tygodniowym i miesięcznym pasek sumy zostaje, bo pokazuje, ile jeszcze można.

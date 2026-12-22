@@ -48,5 +48,5 @@ function History({ g, e }: { g: Goal; e: Entries }) {
     : Array.from({ length: 6 }, (_, i) => { const a = monthStart(now, 5 - i); return { l: MONTHS[+a.slice(5, 7) - 1].slice(0, 3), v: rate([g], { [g.id]: e }, a, add(monthStart(now, 4 - i), -1), T).rate }; });
   const vals = p === 'day' ? Array.from({ length: 7 }, (_, i) => { const d = add(T, i - 6); return { l: WD[weekday(d)], v: value(e[d]), bad: status(g, e, d, T) === 'fail' }; }) : units(g, e, T).slice(-6).map(u => ({ l: p === 'week' ? dm(u.from) : MONTHS[+u.from.slice(5, 7) - 1].slice(0, 3), v: u.sum, bad: u.s === 'fail' }));
   return <>{isQty(g) ? <><H2>{p === 'day' ? 'Ostatnie 7 dni' : p === 'week' ? 'Ostatnie tygodnie' : 'Ostatnie miesiące'}</H2><Card><Bars data={vals} line={g.target} fmt={v => g.unit === 'min' ? val(g, v) : n(v)} /><Txt dim size={14} style={{ marginTop: 8 }}>Linia przerywana: {val(g, g.target)}</Txt></Card></> : null}
-    <H2>Skuteczność</H2><Seg opts={[['w', 'Tygodnie'], ['m', 'Miesiące']]} v={h} on={setH} /><Card><Bars data={eff.map(x => ({ ...x, v: x.v }))} line={1} fmt={pc} /></Card></>;
+    <H2>Skuteczność</H2><Seg opts={[['w', 'Tygodnie'], ['m', 'Miesiące']]} v={h} on={setH} /><Card><Bars data={eff.map(x => ({ ...x, v: x.v }))} max={1} fmt={pc} /></Card></>;
 }
