@@ -21,7 +21,7 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - API Expo zmienia się co wersję: przed użyciem sprawdzić dokumentację SDK 58.
 
 ## APK
-- Każdy push zmieniający aplikację buduje APK w Actions (`.github/workflows/apk.yml`). Tylko arm64 (nowsze telefony), ok. 26 MB. Folder `android/` powstaje z `app.json`, nie jest w repo.
+- Każdy push zmieniający aplikację buduje APK w Actions (`.github/workflows/apk.yml`). Plik na telefon (`apk`) ma tylko arm64, 28 MB. Emulator x86_64 go nie uruchomi (SoLoader szuka x86_64), do testów służy `apk-emulator` z tego samego kodu. Folder `android/` powstaje z `app.json`, nie jest w repo.
 - Wydanie: podnieść `version` i `android.versionCode` w `app.json`, sprawdzić APK z Actions, dodać go do GitHub Releases.
 - Podpis: klucz testowy z szablonu Expo, żeby aktualizacje instalowały się na starej wersji. Do Sklepu Play potrzebny własny klucz; zmiana klucza wymaga odinstalowania aplikacji (najpierw kopia zapasowa).
 

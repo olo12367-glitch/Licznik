@@ -27,8 +27,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+      # x86_64 tylko do testów w emulatorze; na telefon trafia arm64 z tego samego kodu
+      - run: |
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          mv app/build/outputs/apk/release/app-release.apk ../test-emulator.apk
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+          mv app/build/outputs/apk/release/app-release.apk ../30-dni-dla-siebie.apk
         working-directory: android
-      - run: mv android/app/build/outputs/apk/release/app-release.apk 30-dni-dla-siebie.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: 30-dni-dla-siebie.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-emulator, path: test-emulator.apk }
