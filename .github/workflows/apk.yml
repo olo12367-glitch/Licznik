@@ -1,0 +1,34 @@
+name: APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'assets/**', 'App.tsx', 'app.json', 'package*.json', '.github/workflows/apk.yml']
+permissions:
+  contents: read
+concurrency: { group: apk, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk 30-dni-dla-siebie.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: 30-dni-dla-siebie.apk }

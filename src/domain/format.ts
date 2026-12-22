@@ -1,0 +1,11 @@
+import { per } from './goals';
+import type { Goal } from './types';
+export const num = (s: string | number) => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) && v >= 0 ? v : null; };
+export const n = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))(?<!,\d*)/g, ' ');
+export const time = (v: number) => { const m = Math.round(v), h = Math.floor(m / 60); return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+export const val = (g: Pick<Goal, 'unit'>, v: number) => g.unit === 'min' ? time(v) : `${n(v)} ${g.unit}`;
+export const pc = (v: number | null) => v == null ? '–' : `${Math.round(v * 100)}%`;
+const pl = (x: number, a: string, b: string, c: string) => `${x} ${x === 1 ? a : x % 10 > 1 && x % 10 < 5 && !(x % 100 > 11 && x % 100 < 15) ? b : c}`;
+export const days = (x: number) => pl(x, 'dzień', 'dni', 'dni');
+export const cnt = (g: Goal, x: number) => per(g) === 'day' ? days(x) : per(g) === 'week' ? pl(x, 'tydzień', 'tygodnie', 'tygodni') : pl(x, 'miesiąc', 'miesiące', 'miesięcy');
+export const PER = { day: ['Dzień', 'Dzisiaj', 'dni'], week: ['Tydzień', 'Ten tydzień', 'tygodni'], month: ['Miesiąc', 'Ten miesiąc', 'miesięcy'] } as const;

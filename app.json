@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "30 Dni dla Siebie",
+    "slug": "licznik",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#070b0a",
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "pl.licznik.dlasiebie",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#070b0a",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#22cc69"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#070b0a",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}
