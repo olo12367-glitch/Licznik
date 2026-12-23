@@ -9,9 +9,9 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - Żadnych atrap: każdy przycisk ma działać.
 
 ## Stan
-- [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo 1.0.1, APK z GitHub Actions
+- [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo, APK z GitHub Actions
 - Automatyczny pomiar czasu telefonu (UsageStats): **odrzucony przez użytkownika 2026-12-22**. Wszystko wpisuje się ręcznie, nie proponować ponownie.
-- [ ] Etap 6: widgety, na razie sama makieta (`makieta/widgety.html`), czeka na „robimy”
+- [x] Etap 6: 14 widgetów, wersja 1.1.0 (wzorzec: `makieta/widgety.html`)
 - [ ] Etap 7: dopracowanie po testach na prawdziwym telefonie
 
 ## Kod
@@ -39,15 +39,19 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - Własny typ ma dodatkowo: dni tygodnia (`weekdays`), krok przycisku „+” (`step`), cel łączny (`sumGoal`).
 - Czas zapisujemy w minutach, pokazujemy jako „1 h 20 min”, limit podaje się w godzinach i minutach.
 - Media społecznościowe (`phone`): jeden cel z łącznym czasem, bez podziału na aplikacje.
+- **Najpierw wczoraj**: bez wczorajszego wpisu aplikacja i okienko widgetu pytają „Jak Ci poszło wczoraj?”, dopiero potem o dzisiaj. „Pomiń” zapisuje `skip` i więcej o ten dzień nie pyta.
 - Restart ustawia `restartAt`; historia zostaje. Kamienie 7/14/30/60/90: seria w dniach, w kropkach liczba udanych dni.
-- Pochwały: krótkie po każdym sukcesie (losowe, bez powtórki), pełny ekran przy kamieniach, połowie i końcu celu. Po niepowodzeniu wsparcie, nigdy nagana. Można wyłączyć w Ustawieniach. Teksty bez form zależnych od płci.
+- Pochwały: krótkie po każdym sukcesie (losowe, bez powtórki, trochę konfetti, same znikają; bez urodzinowej oprawy), pełny ekran przy kamieniach, połowie i końcu celu. Po niepowodzeniu wsparcie, nigdy nagana. Można wyłączyć w Ustawieniach. Teksty bez form zależnych od płci.
 - Daty to lokalne `RRRR-MM-DD`, nigdy `toISOString()`.
 - Statystyki mają wyglądać jak w makiecie (wykres liniowy skuteczności). Suma, średnia, najwięcej i najmniej tylko we własnym typie.
 
-## Widgety (plan, jeszcze nie w aplikacji)
-- Przy dodawaniu widgetu wybiera się postanowienie. Klik otwiera okienko nad pulpitem: tak/nie pyta „Udało się” / „Nie udało się”, liczbowe pyta o dzisiejszą ilość.
-- Wymagane przez użytkownika: licznik i limit 2×2; lista wszystkich postanowień z sumą zaznaczonych, przewijana palcem w pionie, z przyciskami ✕ ✓ (liczbowe: +); kilka malutkich.
-- Wyjątki bez pytania: „Szybkie +1” oraz przyciski ✕ ✓ na widgecie, bo wybór jest już w samym kliknięciu.
+## Widgety
+- `src/widgets/`: `list.json` (spis, jedno źródło dla aplikacji i wtyczki), `model.ts` (logika, z testami), `views.tsx` (wygląd), `refresh.ts` (odświeżanie i przypisania widget → cel), `register.tsx` (kliknięcia, wybór celu, okienko), `Gallery.tsx` (Ustawienia → Widgety). Biblioteka: `react-native-android-widget`.
+- `plugins/widgets.js` dopisuje do `android/` widgety i `QuickActivity`, czyli przezroczyste okienko nad pulpitem (`dlasiebie://wpis/<cel>`, `dlasiebie://widget/<nazwa>/<id>`). `expo prebuild` uruchamiać z głównego folderu repo.
+- Widget to obrazek z polami do kliknięcia: bez stanu, hooków i animacji. Reakcję po wpisie pokazuje okienko.
+- Klik pyta: tak/nie „Udało się” / „Nie udało się”, liczbowe o dzisiejszą ilość. Bez pytania zapisują tylko ✕ ✓ i „+1” na widgecie, a gdy brakuje wczoraj, też otwierają okienko.
+- Nowy widget: wpis w `list.json`, przypadek w `views.tsx`, podgląd w `assets/widgets/`.
+- Każda zmiana danych sama odświeża widgety. Po północy datę odświeża Android, może to potrwać do godziny.
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
