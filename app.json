@@ -2,7 +2,7 @@
   "expo": {
     "name": "30 Dni dla Siebie",
     "slug": "licznik",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,7 +13,7 @@
     ],
     "android": {
       "package": "pl.licznik.dlasiebie",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#070b0a",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -44,7 +44,8 @@
           "imageWidth": 180
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "./plugins/widgets"
     ]
   }
 }

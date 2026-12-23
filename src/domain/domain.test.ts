@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { test } from 'node:test';
 import { blank, csv, restore } from './backup';
 import { n, time } from './format';
-import { dots, score, stats, status, units } from './goals';
+import { dots, owed, score, stats, status, units } from './goals';
 import { react } from './praise';
 import type { Db, Goal } from './types';
 const T = '2026-12-22', ok = { s: 'ok' as const }, no = { s: 'fail' as const };
@@ -48,5 +48,11 @@ test('kopia: pełny obieg, import z makiety, odrzucenie śmieci', () => {
 test('limit i cel ilościowy z wersji 1.0.0 wracają do paska, historia zostaje', () => {
   const db: Db = { ...blank(), goals: [g({ id: 'a', track: 'limit', view: 'dots', target: 2 }), g({ id: 'b', kind: 'limit', track: 'check', view: 'dots' })], entries: { a: { [T]: { v: 1 } }, b: {} } }, x = restore(JSON.stringify(db));
   assert.deepEqual(x.goals.map(y => y.view), ['streak', 'dots']); assert.deepEqual(x.entries, db.entries);
+});
+test('najpierw wczoraj: tylko brakujący dzień, w którym cel obowiązywał', () => {
+  const Y = '2026-12-21';
+  assert.equal(owed(g(), {}, T), Y); assert.equal(owed(g({ track: 'streak' }), {}, T), Y);
+  for (const [x, e] of [[g(), { [Y]: no }], [g({ skip: Y }), {}], [g({ start: T }), {}], [g({ restartAt: T }), {}], [g({ weekdays: [1] }), {}], [g({ track: 'custom', period: 'week' }), {}]] as const) assert.equal(owed(x, e, T), null);
+  assert.equal(owed(g({ skip: '2026-12-20' }), {}, T), Y);
 });
 test('formaty', () => { assert.equal(time(80), '1 h 20 min'); assert.equal(n(12500.5), '12 500,5'); assert.equal(n(1.25), '1,25'); });

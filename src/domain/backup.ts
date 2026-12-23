@@ -31,7 +31,7 @@ export function restore(text: string): Db {
       view: !canPickView(track) ? 'streak' : o.view ? oneOf(o.view, ['streak', 'dots'], 'streak') : o.track === 'dots' || (track === 'custom' && period === 'day') ? 'dots' : 'streak',
       direction: oneOf(o.direction, ['min', 'max'], 'max'), period, target: isNum(o.target) ? o.target : 0, unit: String(o.unit ?? ''), step: isNum(o.step) && o.step > 0 ? o.step : 1,
       weekdays: Array.isArray(o.weekdays) && o.weekdays.length ? o.weekdays.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) < 7) : null, sumGoal: isNum(o.sumGoal) ? o.sumGoal : 0,
-      start: o.start, days: Number.isInteger(o.days) && o.days > 0 ? o.days : null, end: dayOr(o.end), reminder: HM.test(o.reminder) ? o.reminder : null, money: isNum(o.money) ? o.money : 0,
+      ...(dayOr(o.skip) ? { skip: o.skip } : {}), start: o.start, days: Number.isInteger(o.days) && o.days > 0 ? o.days : null, end: dayOr(o.end), reminder: HM.test(o.reminder) ? o.reminder : null, money: isNum(o.money) ? o.money : 0,
       restartAt: dayOr(o.restartAt), archivedAt: dayOr(o.archivedAt), celebrated: isNum(o.celebrated) ? o.celebrated : 0,
     };
     const es: Entries = {};

@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { change, useStore } from '../data/store';
 import { add, dm, fmtDate, MONTHS, today, WD, weekday } from '../domain/dates';
 import { cnt, days, n, pc, PER, val } from '../domain/format';
-import { dir, endDate, isQty, monthStart, per, rate, score, stats, status, unitAt, units, value } from '../domain/goals';
+import { owed, dir, endDate, isQty, monthStart, per, rate, score, stats, status, unitAt, units, value } from '../domain/goals';
 import type { Entries, Goal } from '../domain/types';
 import { Calendar, Dots, YesNo } from '../ui/goal';
 import { Avatar, Bar, Bars, Btn, Card, Grow, H2, Icon, IconBtn, Page, Row, Seg, Txt, useNav, useT } from '../ui/kit';
@@ -38,6 +38,7 @@ export function GoalScreen({ id, tab: first = 'p' }: { id: string; tab?: 'p' | '
       {g.archivedAt ? <><Txt dim>W archiwum od {fmtDate(g.archivedAt, db.settings.dateFormat)}.</Txt><Btn label="Przywróć cel" on={() => archive(null)} /></>
         : st === 'out' ? (s.finished ? <><Txt g>Cel zakończony. Świetna robota!</Txt><Btn label="Przenieś do archiwum" on={() => archive(day)} /></> : <Txt dim c>Dzisiaj wolne od tego celu.</Txt>)
         : q ? <Btn label="Wpisz dzisiejszą wartość" on={() => nav.day(id, day)} />
+        : st === 'pending' && owed(g, db.entries[id], day) ? <Btn label="Zapisz, jak poszło" on={() => nav.day(id, day)} />
         : st === 'pending' ? <><Txt b c size={18}>Jak poszło dzisiaj?</Txt><YesNo id={id} day={day} /></> : <Btn kind="alt" icon={st === 'ok' ? 'check-bold' : 'close-thick'} label={st === 'ok' ? 'Dziś się udało, zmień' : 'Dziś się nie udało, zmień'} on={() => nav.day(id, day)} />}
     </>}</Page>
     {menu ? <Sheet close={() => setMenu(false)}><Txt b size={24}>{g.name}</Txt>{g.archivedAt ? <Btn kind="alt" label="Przywróć z archiwum" on={() => archive(null)} /> : <><Btn kind="alt" icon="restart" label="Zacznij licznik od nowa" on={restart} /><Btn kind="alt" icon="archive-outline" label="Archiwizuj" on={() => archive(day)} /></>}<Btn kind="bad" icon="delete-outline" label="Usuń cel i historię" on={remove} /><Btn kind="alt" label="Anuluj" on={() => setMenu(false)} /></Sheet> : null}</View>;

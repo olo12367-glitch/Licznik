@@ -108,5 +108,10 @@ export function doneToday(g: Goal, entries: Entries | undefined, today: string) 
   const u = unitAt(g, entries, today, today); if (!u) return false;
   return u.s === 'ok' || (per(g) !== 'day' && dir(g) === 'max' && u.s !== 'fail' && status(g, entries, today, today) === 'val');
 }
+// Wczorajszy dzień bez wpisu, o który pytamy przed dzisiejszym
+export function owed(g: Goal, entries: Entries | undefined, today: string): string | null {
+  const y = add(today, -1);
+  return per(g) === 'day' && y >= base(g) && g.skip !== y && !entries?.[y] && status(g, entries, y, today) !== 'out' ? y : null;
+}
 export const reached = (n: number) => MILESTONES.filter(m => m <= n).pop() ?? 0;
 export const monthStart = (d: Date, back: number) => key(new Date(d.getFullYear(), d.getMonth() - back, 1));

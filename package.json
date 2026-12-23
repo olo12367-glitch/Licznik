@@ -1,6 +1,6 @@
 {
   "name": "licznik",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "main": "index.ts",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -18,6 +18,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-android-widget": "^0.26.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4"
@@ -30,9 +31,9 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "web": "expo start --web",
-    "check": "tsc --noEmit && tsx --test src/domain/domain.test.ts"
+    "check": "tsc --noEmit && tsx --test src/domain/domain.test.ts src/widgets/model.test.ts"
   },
   "private": true
 }

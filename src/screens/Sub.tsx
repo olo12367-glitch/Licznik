@@ -9,8 +9,9 @@ import { days } from '../domain/format';
 import { stats } from '../domain/goals';
 import type { DateFormat } from '../domain/types';
 import { pickTime } from '../ui/dates';
+import { Gallery } from '../widgets/Gallery';
 import { Avatar, Btn, Card, Field, Grow, H2, Head, IconBtn, Label, Page, Pick, Row, Seg, Toggle, Txt, useNav } from '../ui/kit';
-const TITLE: Record<string, string> = { reminders: 'Przypomnienia', backup: 'Kopia zapasowa', export: 'Eksport danych', units: 'Jednostki i waluta', date: 'Format daty', usage: 'Czas telefonu', archive: 'Archiwum', about: 'O aplikacji' };
+const TITLE: Record<string, string> = { reminders: 'Przypomnienia', backup: 'Kopia zapasowa', export: 'Eksport danych', units: 'Jednostki i waluta', date: 'Format daty', usage: 'Czas telefonu', widgets: 'Widgety', archive: 'Archiwum', about: 'O aplikacji' };
 const share = (t: 'json' | 'csv') => shareData(t).catch(() => say('Nie udało się przygotować pliku.'));
 export function Sub({ page }: { page: string }) {
   const { db, day } = useStore(), nav = useNav(), s = db.settings, [u, setU] = useState('');
@@ -26,6 +27,7 @@ export function Sub({ page }: { page: string }) {
     case 'units': return <><Card style={{ paddingVertical: 4 }}>{s.units.map(x => <Row key={x}><Grow><Txt>{x === 'min' ? 'min (czas)' : x}</Txt></Grow><IconBtn icon="close" label={`Usuń ${x}`} on={() => change(d => { d.settings.units = d.settings.units.filter(y => y !== x); }, 'Jednostka usunięta.')} /></Row>)}</Card><Field label="Nowa jednostka" value={u} onChangeText={setU} maxLength={12} placeholder="Np. pompki" /><Btn label="Dodaj jednostkę" on={addUnit} /><Label>Waluta</Label><Seg opts={[['zł', 'zł'], ['€', '€'], ['$', '$'], ['£', '£']]} v={s.currency} on={v => change(d => { d.settings.currency = v; })} /></>;
     case 'date': return ([['dmy', '22.12.2026'], ['long', '22 grudnia 2026'], ['iso', '2026-12-22']] as [DateFormat, string][]).map(([k, l]) => <Pick key={k} title={l} sel={s.dateFormat === k} on={() => change(d => { d.settings.dateFormat = k; })} />);
     case 'usage': return <><Card><Txt b>Czas wpisujesz ręcznie</Txt><Txt dim>Czas znajdziesz w Ustawieniach telefonu, w sekcji Cyfrowa równowaga (lub Czas przed ekranem). Wpisz łączny czas, aplikacja przeliczy minuty na godziny.</Txt></Card><Btn kind="alt" icon="cog" label="Otwórz ustawienia telefonu" on={() => { Linking.sendIntent('android.settings.SETTINGS').catch(() => say('Nie udało się otworzyć ustawień.')); }} /></>;
+    case 'widgets': return <><Txt dim style={{ marginBottom: 12 }}>Widget możesz też dodać, przytrzymując palec na pulpicie i wybierając Widżety. Dotknięcie widgetu od razu pyta, jak poszło.</Txt><Gallery /></>;
     case 'archive': { const a = db.goals.filter(g => g.archivedAt); return a.length ? a.map(g => <Card key={g.id}><Row><Avatar icon={g.icon} color={g.color} /><Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => nav.push({ s: 'goal', id: g.id })}><Txt b>{g.name}</Txt><Txt dim size={14}>Udane: {days(stats(g, db.entries[g.id], day).ok)}</Txt></Pressable><IconBtn icon="restore" label={`Przywróć ${g.name}`} on={() => change(d => { d.goals.find(x => x.id === g.id)!.archivedAt = null; }, 'Cel przywrócony.')} /></Row></Card>) : <Txt dim>Archiwum jest puste.</Txt>; }
     default: return <Card><Txt b>30 Dni dla Siebie</Txt><Txt dim>Wersja {Constants.expoConfig?.version}. Bez konta, bez reklam i bez wysyłania danych. Wszystko zostaje w telefonie, dlatego od czasu do czasu zrób kopię zapasową.</Txt></Card>;
   } };

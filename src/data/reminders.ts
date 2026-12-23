@@ -11,6 +11,7 @@ export async function allowReminders(): Promise<boolean> {
   if ((await Notifications.getPermissionsAsync()).granted) return true;
   return (await Notifications.requestPermissionsAsync()).granted;
 }
+export const remindersDone = () => queue;
 let queue: Promise<void> = Promise.resolve(), lastKey = '';
 // Ustawia powiadomienia od nowa tylko wtedy, gdy zmieniło się to, co je określa
 export function syncReminders(db: Db) {

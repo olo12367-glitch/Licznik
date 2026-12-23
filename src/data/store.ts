@@ -6,6 +6,7 @@ import { react, type Praise, type Win } from '../domain/praise';
 import type { Db, Entry } from '../domain/types';
 import { read, write } from './storage';
 import { syncReminders } from './reminders';
+import { refresh } from '../widgets/refresh';
 
 const KEY = 'db';
 export interface Toast { text: string; undo?: Db; praise?: Praise; id: number }
@@ -19,7 +20,7 @@ const subs = new Set<() => void>();
 const set = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach(f => f()); };
 export const useStore = () => useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => state, () => state);
 export const getDb = () => state.db;
-function commit(db: Db) { write(KEY, JSON.stringify(db)); set({ db }); syncReminders(db); }
+function commit(db: Db) { write(KEY, JSON.stringify(db)); set({ db }); syncReminders(db); refresh(db); }
 export function say(text: string, undo?: Db, praise?: Praise) {
   clearTimeout(timer); set({ toast: { text, undo, praise, id: ++seq } }); timer = setTimeout(() => set({ toast: null }), 5000);
 }
@@ -36,6 +37,6 @@ export function setDay(id: string, day: string, entry: Entry | null) {
 }
 export function undo() { const u = state.toast?.undo; if (u) { commit(u); set({ toast: null, win: null }); } }
 export const closeWin = () => set({ win: null });
-export const tick = () => { if (state.day !== today()) set({ day: today() }); };
-export const resync = () => syncReminders(state.db);
+export const tick = () => { if (state.day !== today()) { set({ day: today() }); refresh(state.db); } };
+export const resync = () => { syncReminders(state.db); refresh(state.db); };
 export const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

@@ -14,6 +14,7 @@ export interface Goal {
   start: string; days: number | null; end: string | null;
   reminder: string | null; money: number;
   restartAt: string | null; archivedAt: string | null; celebrated: number;
+  skip?: string | null;      // dzień, o który nie pytać ponownie („Pomiń”)
 }
 export type DateFormat = 'dmy' | 'long' | 'iso';
 export interface Settings { theme: 'dark' | 'light'; praise: boolean; dateFormat: DateFormat; currency: string; reminders: boolean; units: string[] }

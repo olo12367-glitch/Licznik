@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/**', 'assets/**', 'App.tsx', 'app.json', 'package*.json', '.github/workflows/apk.yml']
+    paths: ['src/**', 'assets/**', 'plugins/**', 'index.ts', 'App.tsx', 'app.json', 'package*.json', '.github/workflows/apk.yml']
 permissions:
   contents: read
-concurrency: { group: apk, cancel-in-progress: true }
+concurrency: { group: 'apk-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -18,6 +18,12 @@ jobs:
       - run: npm run check
   apk:
     runs-on: ubuntu-latest
+    # x86_64 tylko do testów w emulatorze; na telefon trafia arm64 z tego samego kodu
+    strategy:
+      matrix:
+        include:
+          - { arch: arm64-v8a, name: apk, file: 30-dni-dla-siebie.apk }
+          - { arch: x86_64, name: apk-emulator, file: test-emulator.apk }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,14 +33,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      # x86_64 tylko do testów w emulatorze; na telefon trafia arm64 z tego samego kodu
-      - run: |
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
-          mv app/build/outputs/apk/release/app-release.apk ../test-emulator.apk
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
-          mv app/build/outputs/apk/release/app-release.apk ../30-dni-dla-siebie.apk
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=${{ matrix.arch }}
         working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk ${{ matrix.file }}
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: 30-dni-dla-siebie.apk }
-      - uses: actions/upload-artifact@v4
-        with: { name: apk-emulator, path: test-emulator.apk }
+        with: { name: '${{ matrix.name }}', path: '${{ matrix.file }}' }

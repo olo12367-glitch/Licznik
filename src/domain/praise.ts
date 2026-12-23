@@ -6,7 +6,7 @@ const P = {
   ok: ['Tak trzymaj!', 'Dobrze Ci idzie!', 'Brawo!', 'Świetna robota!', 'Kolejny krok za Tobą!', 'Oby tak dalej!', 'Jest moc!', 'Super dzień!', 'Pięknie!', 'Konsekwencja działa!'],
   back: ['Wracasz do gry!', 'I o to chodzi!', 'Nowy start, brawo!'], record: ['Nowy rekord!', 'Najlepsza seria w historii!'],
   all: ['Komplet na dziś!', 'Wszystko zrobione!', 'Dzień na szóstkę!'], win: ['Gratulacje!', 'Niesamowite!', 'Wielkie brawa!', 'Ale wynik!'],
-  fail: ['Jutro nowy dzień.', 'Zdarza się. Działasz dalej.', 'Jeden dzień niczego nie przekreśla.', 'Dobrze, że to zapisujesz.'],
+  fail: ['Nic się nie stało.', 'Jutro nowy dzień.', 'Zdarza się. Działasz dalej.', 'Jeden dzień niczego nie przekreśla.', 'Dobrze, że to zapisujesz.'],
 };
 const last: Record<string, string> = {};
 const pick = (k: keyof typeof P) => { const o = P[k].filter(x => x !== last[k]); return last[k] = o[Math.floor(Math.random() * o.length)]; };
