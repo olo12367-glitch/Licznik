@@ -27,7 +27,7 @@ export function draw(name: string, db: Db, goalId: string | undefined, box: Box,
   const mid: FlexWidgetStyle = { flexDirection: 'column', alignItems: 'center', justifyContent: 'center' };
   const bar = (w: number, p: number, bad = false) => svg(w, 7, `<rect width="${w}" height="7" rx="3.5" fill="${t.track}"/>${p > 0 ? `<rect width="${Math.max(7, Math.min(1, p) * w)}" height="7" rx="3.5" fill="${bad ? t.red : t.btn}"/>` : ''}`);
   const ring = (size: number, p: number, inner: El, bad = false) => { const r = size / 2 - 5, c = 2 * Math.PI * r, q = Math.min(1, p) * c, a = `cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="7"`; return <OverlapWidget style={{ width: S(size), height: S(size) }}>{[svg(size, size, `<circle ${a} stroke="${t.track}"/>${p > 0 ? `<circle ${a} stroke="${bad ? t.red : t.btn}" stroke-linecap="round" stroke-dasharray="${q} ${c * 2}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}`), Fx({ ...mid, width: S(size), height: S(size) }, [inner])]}</OverlapWidget>; };
-  const inner = W / k - 24; // szerokość treści w jednostkach makiety
+  const inner = W / k - 27; // szerokość treści w jednostkach makiety, bez odstępów i ramki
   const btn = (icon: string, m: 'ok' | 'fail' | '', click: ClickActionProps, w = 44) => Fx({ width: S(w), height: S(44), alignItems: 'center', justifyContent: 'center', borderRadius: S(13), borderWidth: 2, borderColor: C(m === 'ok' ? t.btn : m === 'fail' ? t.red : t.dim), backgroundColor: C(m === 'ok' ? t.btn : m === 'fail' ? t.red : t.card2) }, [Ic(icon, 24, m === 'ok' ? t.onbtn : m === 'fail' ? t.onred : t.ink)], click);
   // Bez wczorajszego wpisu szybkie przyciski otwierają okienko, bo ono pyta najpierw o wczoraj
   const late = (g: Goal) => !!owed(g, E(g), T);
@@ -56,7 +56,7 @@ export function draw(name: string, db: Db, goalId: string | undefined, box: Box,
       if (isQty(g!)) return card([title(g!), Tx(amount(g!), 19, { b: true, c: over(g!) ? t.red : t.green }), sp(1, 4), ring(78, part(g!), Tx(pc(part(g!)), 16, { b: true }), over(g!)), per(g!) !== 'day' && Tx(per(g!) === 'week' ? 'Ten tydzień' : 'Ten miesiąc', 13, { c: t.dim })], { ...mid, paddingHorizontal: S(10) }, ask(g!));
       if (g!.view === 'dots') return dotCard(g!);
       const s = stats(g!, E(g!), T);
-      return card([title(g!), Tx(days(s.current), 32, { b: true, c: m === 'fail' ? t.red : t.green }), Tx(s.total ? `Cel: ${days(s.total)}` : `Rekord: ${days(s.longest)}`, 13, { c: t.dim }), sp(1, 5), s.total ? bar(142, s.progress!) : null, sp(1, 5), said(m)], { ...mid, paddingHorizontal: S(10) }, ask(g!));
+      return card([title(g!), Tx(days(s.current), 32, { b: true, c: m === 'fail' ? t.red : t.green }), Tx(s.total ? `Całość: ${s.done} / ${s.total} dni` : `Rekord: ${days(s.longest)}`, 13, { c: t.dim }), sp(1, 5), s.total ? bar(142, s.progress!) : null, sp(1, 5), said(m)], { ...mid, paddingHorizontal: S(10) }, ask(g!));
     }
     case 'Kropki': return dotCard(g!);
     case 'Maly': {
