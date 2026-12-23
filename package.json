@@ -1,6 +1,6 @@
 {
   "name": "licznik",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "main": "index.ts",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -33,7 +33,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "web": "expo start --web",
-    "check": "tsc --noEmit && tsx --test src/domain/domain.test.ts src/widgets/model.test.ts"
+    "check": "tsc --noEmit && tsx --test src/domain/domain.test.ts src/widgets/model.test.ts src/widgets/popup.test.ts"
   },
   "private": true
 }

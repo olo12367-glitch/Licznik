@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/**', 'assets/**', 'plugins/**', 'index.ts', 'App.tsx', 'app.json', 'package*.json', '.github/workflows/apk.yml']
+    paths: ['src/**', 'modules/**', 'assets/**', 'plugins/**', 'index.ts', 'App.tsx', 'app.json', 'package*.json', '.github/workflows/apk.yml']
 permissions:
   contents: read
 concurrency: { group: 'apk-${{ github.ref }}', cancel-in-progress: true }

@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver android:name=".TapReceiver" android:exported="false" />
+    <service android:name=".RowsService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+    <activity android:name=".AskActivity" android:exported="false" android:theme="@style/WidgetyAsk" android:taskAffinity="" android:excludeFromRecents="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize" />
+  </application>
+</manifest>

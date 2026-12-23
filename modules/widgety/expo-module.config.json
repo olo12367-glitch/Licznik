@@ -1,0 +1,1 @@
+{ "platforms": ["android"], "android": { "modules": ["pl.licznik.widgety.WidgetyModule"] } }

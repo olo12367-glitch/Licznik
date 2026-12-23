@@ -1,0 +1,6 @@
+<!-- Pas od lewej do prawej krawędzi pola, liczony ułamkami: w_tap_a zostawia prawą część, w_tap_b jej lewy kawałek -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_tap_a" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="end" android:baselineAligned="false" android:layoutDirection="ltr">
+  <LinearLayout android:id="@+id/w_tap_b" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="start" android:baselineAligned="false">
+    <FrameLayout android:id="@+id/w_tap" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
+  </LinearLayout>
+</LinearLayout>

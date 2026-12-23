@@ -1,7 +1,7 @@
 [
-  { "name": "Postanowienie", "label": "Postanowienie", "w": 2, "h": 2, "goal": "any", "description": "Licznik dni, kropki albo limit. Klik pyta o dzisiaj." },
+  { "name": "Postanowienie", "label": "Postanowienie", "w": 2, "h": 2, "goal": "any", "description": "Duży licznik z paskiem postępu. Klik pyta o dzisiaj." },
   { "name": "Lista", "label": "Wszystkie postanowienia", "w": 4, "h": 3, "description": "Suma zaznaczonych i przewijana lista z przyciskami." },
-  { "name": "Jeszcze", "label": "Co jeszcze dzisiaj", "w": 4, "h": 1, "description": "Pyta po kolei o to, czego jeszcze nie ma." },
+  { "name": "Jeszcze", "label": "Postanowienie, szeroki", "w": 4, "h": 1, "goal": "any", "description": "Wybrane postanowienie z przyciskami." },
   { "name": "Pasek", "label": "Pasek ikon", "w": 4, "h": 1, "description": "Wszystkie postanowienia w jednym rzędzie." },
   { "name": "Maly", "label": "Małe postanowienie", "w": 1, "h": 1, "goal": "any", "description": "Jedno postanowienie w najmniejszym rozmiarze." },
   { "name": "Suma", "label": "Suma dnia", "w": 1, "h": 1, "description": "Ile zaznaczonych dzisiaj. Klik pyta o następne." },

@@ -3,7 +3,7 @@
 Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie, bez konta.
 
 ## Zasady pracy
-- **Aplikację budujemy dopiero, gdy użytkownik napisze „robimy”.** Nigdy z własnej inicjatywy.
+- **Aplikację budujemy dopiero, gdy użytkownik napisze „robimy”.** Nigdy z własnej inicjatywy. Dotyczy to też poprawek błędów: najpierw sama przyczyna.
 - Po zrobieniu etapu: od razu push na GitHub i aktualizacja tego pliku.
 - Odpowiedzi krótkie: decyzje, problemy, wyniki. Bez pytań o oczywistości.
 - Żadnych atrap: każdy przycisk ma działać.
@@ -12,6 +12,7 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo, APK z GitHub Actions
 - Automatyczny pomiar czasu telefonu (UsageStats): **odrzucony przez użytkownika 2026-12-22**. Wszystko wpisuje się ręcznie, nie proponować ponownie.
 - [x] Etap 6: 14 widgetów, wersja 1.1.0 (wzorzec: `makieta/widgety.html`)
+- [x] 1.1.1: widgety reagują od razu po dotknięciu (moduł `modules/widgety`)
 - [ ] Etap 7: dopracowanie po testach na prawdziwym telefonie
 
 ## Kod
@@ -47,6 +48,10 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 
 ## Widgety
 - `src/widgets/`: `list.json` (spis, jedno źródło dla aplikacji i wtyczki), `model.ts` (logika, z testami), `views.tsx` (wygląd), `refresh.ts` (odświeżanie i przypisania widget → cel), `register.tsx` (kliknięcia, wybór celu, okienko), `Gallery.tsx` (Ustawienia → Widgety). Biblioteka: `react-native-android-widget`.
+- `modules/widgety` (Kotlin) rysuje widgety i odbiera dotknięcia. JS przygotowuje z góry obrazki „po dotknięciu” (`refresh.ts`), więc moduł od razu podmienia obrazek, a wpis odkłada do kolejki na dysku. `drain()` w `store.ts` dopisuje kolejkę do bazy i ją potwierdza. Dopóki kolejka nie jest pusta, moduł odrzuca starsze obrazki.
+- `AskActivity.kt`: okienko „Jak poszło?” działa bez silnika JS, dane na dziś i jutro daje `popup.ts`. Zmiana tekstów w `Sheets.tsx` lub `praise.ts` wymaga sprawdzenia także tam.
+- Układ widgetu nie może używać dp ani px: launchery (HyperOS) przeliczają je inaczej niż aplikacja. Pola dotyku to ułamki szerokości, wiersz listy skaluje się z obrazkiem.
+- Czas odpowiedzi mierzyć z zamkniętą aplikacją; launcher o innej skali udaje `am compat enable DOWNSCALE_75`.
 - `plugins/widgets.js` dopisuje do `android/` widgety i `QuickActivity`, czyli przezroczyste okienko nad pulpitem (`dlasiebie://wpis/<cel>`, `dlasiebie://widget/<nazwa>/<id>`). `expo prebuild` uruchamiać z głównego folderu repo.
 - Widget to obrazek z polami do kliknięcia: bez stanu, hooków i animacji. Reakcję po wpisie pokazuje okienko.
 - Klik pyta: tak/nie „Udało się” / „Nie udało się”, liczbowe o dzisiejszą ilość. Bez pytania zapisują tylko ✕ ✓ i „+1” na widgecie, a gdy brakuje wczoraj, też otwierają okienko.

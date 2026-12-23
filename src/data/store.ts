@@ -6,7 +6,8 @@ import { react, type Praise, type Win } from '../domain/praise';
 import type { Db, Entry } from '../domain/types';
 import { read, write } from './storage';
 import { syncReminders } from './reminders';
-import { refresh } from '../widgets/refresh';
+import Native, { type Tap } from '../../modules/widgety';
+import { nextQuote, refresh } from '../widgets/refresh';
 
 const KEY = 'db';
 export interface Toast { text: string; undo?: Db; praise?: Praise; id: number }
@@ -35,8 +36,21 @@ export function setDay(id: string, day: string, entry: Entry | null) {
   commit(db); say(entry ? 'Zapisano.' : 'Wpis usunięty.', before, db.settings.praise ? r.praise ?? undefined : undefined);
   if (r.win && db.settings.praise) set({ win: r.win });
 }
+// Dopisuje wpisy z widgetów. Najpierw zapis, potem potwierdzenie: przerwane w połowie zrobi się jeszcze raz z tym samym wynikiem
+export function drain() {
+  const l: Tap[] = Native ? JSON.parse(Native.pending()) : []; if (!l.length) return false;
+  const db: Db = JSON.parse(JSON.stringify(state.db)), t = today(); let quotes = 0, hit = false;
+  for (const e of l) {
+    if (e.q) quotes += e.q; const g = db.goals.find(x => x.id === e.g); if (!g || !e.d) continue; hit = true;
+    if (e.skip) { g.skip = e.d; continue; }
+    const before: Db = { ...db, entries: { ...db.entries, [g.id]: { ...db.entries[g.id] } } }, es = db.entries[g.id] ??= {}, entry: Entry | null = e.s ? { s: e.s } : e.v != null ? { v: e.v } : null;
+    if (entry) es[e.d] = entry; else delete es[e.d]; g.celebrated = react(before, db, g.id, e.d, entry, t).celebrated;
+  }
+  if (quotes) nextQuote(quotes); if (hit) write(KEY, JSON.stringify(db)); Native!.ack(l[l.length - 1].k);
+  if (hit) { set({ db, toast: null }); syncReminders(db); } refresh(state.db); return true;
+}
 export function undo() { const u = state.toast?.undo; if (u) { commit(u); set({ toast: null, win: null }); } }
 export const closeWin = () => set({ win: null });
-export const tick = () => { if (state.day !== today()) { set({ day: today() }); refresh(state.db); } };
-export const resync = () => { syncReminders(state.db); refresh(state.db); };
+export const tick = () => { drain(); if (state.day !== today()) { set({ day: today() }); refresh(state.db); } };
+export const resync = () => { drain(); syncReminders(state.db); refresh(state.db); };
 export const uid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

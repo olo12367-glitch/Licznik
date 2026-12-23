@@ -1,0 +1,10 @@
+<!-- Wszystko skaluje się do szerokości widgetu: bez dp i px, bo niektóre launchery przeliczają je inaczej niż aplikacja -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/w_card" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+  <FrameLayout android:id="@+id/w_taps" android:layout_width="match_parent" android:layout_height="match_parent" />
+  <LinearLayout android:id="@+id/w_box" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingBottom="8dp" android:visibility="gone">
+    <ImageView android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" />
+    <ListView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:dividerHeight="0dp" android:listSelector="@android:color/transparent" android:cacheColorHint="@android:color/transparent" android:scrollbars="none" />
+  </LinearLayout>
+</FrameLayout>

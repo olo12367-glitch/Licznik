@@ -1,4 +1,5 @@
 import type { Db } from '../domain/types';
-export const refresh = (_: Db) => Promise.resolve();
-export const goalOf = (_: number): string | undefined => undefined;
+export const refresh = (_: Db, __?: number) => Promise.resolve();
+export const nextQuote = (_: number) => {};
 export const assign = (_: number, __: string) => {};
+export const forget = (_: number) => {};

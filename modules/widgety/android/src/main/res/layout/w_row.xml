@@ -1,0 +1,4 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+  <ImageView android:id="@+id/w_row_img" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" android:importantForAccessibility="no" />
+  <FrameLayout android:id="@+id/w_taps" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>

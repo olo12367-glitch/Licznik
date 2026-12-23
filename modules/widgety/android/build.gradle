@@ -1,0 +1,18 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'pl.licznik'
+version = '1.0.0'
+android {
+  namespace "pl.licznik.widgety"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+dependencies {
+  implementation 'com.facebook.react:react-android'
+  implementation 'androidx.work:work-runtime:2.12.0'
+  implementation project(':react-native-android-widget')
+}
