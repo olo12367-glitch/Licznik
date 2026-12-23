@@ -11,7 +11,8 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 ## Stan
 - [x] Etapy 0-5: makieta 0.2 w `makieta/` (zamrożony wzorzec), aplikacja Expo 1.0.1, APK z GitHub Actions
 - Automatyczny pomiar czasu telefonu (UsageStats): **odrzucony przez użytkownika 2026-12-22**. Wszystko wpisuje się ręcznie, nie proponować ponownie.
-- [ ] Etap 6: dopracowanie po testach na prawdziwym telefonie
+- [ ] Etap 6: widgety, na razie sama makieta (`makieta/widgety.html`), czeka na „robimy”
+- [ ] Etap 7: dopracowanie po testach na prawdziwym telefonie
 
 ## Kod
 - `src/domain/`: czysta logika bez React (statusy, serie, kropki, pochwały, kopia). `src/data/`: magazyn, SQLite kv-store, powiadomienia, pliki. `src/ui/`: motyw i komponenty. `src/screens/`: ekrany. `App.tsx`: własna, prosta nawigacja (stos + dolne menu).
@@ -42,6 +43,11 @@ Minimalistyczny tracker nawyków na Androida. Interfejs po polsku, dane lokalnie
 - Pochwały: krótkie po każdym sukcesie (losowe, bez powtórki), pełny ekran przy kamieniach, połowie i końcu celu. Po niepowodzeniu wsparcie, nigdy nagana. Można wyłączyć w Ustawieniach. Teksty bez form zależnych od płci.
 - Daty to lokalne `RRRR-MM-DD`, nigdy `toISOString()`.
 - Statystyki mają wyglądać jak w makiecie (wykres liniowy skuteczności). Suma, średnia, najwięcej i najmniej tylko we własnym typie.
+
+## Widgety (plan, jeszcze nie w aplikacji)
+- Przy dodawaniu widgetu wybiera się postanowienie. Klik otwiera okienko nad pulpitem: tak/nie pyta „Udało się” / „Nie udało się”, liczbowe pyta o dzisiejszą ilość.
+- Wymagane przez użytkownika: licznik i limit 2×2; lista wszystkich postanowień z sumą zaznaczonych, przewijana palcem w pionie, z przyciskami ✕ ✓ (liczbowe: +); kilka malutkich.
+- Wyjątki bez pytania: „Szybkie +1” oraz przyciski ✕ ✓ na widgecie, bo wybór jest już w samym kliknięciu.
 
 ## Wygląd
 Tło #070b0a, kafelki #121817, zieleń #2fdc78, przyciski #22cc69. Cele dotykowe min. 48 px, główne przyciski 56 px na dole.
