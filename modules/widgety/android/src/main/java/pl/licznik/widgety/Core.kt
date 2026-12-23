@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
@@ -59,10 +60,12 @@ object Core {
     return Pair(max(40, ((i?.minWidth ?: 0) / d).roundToInt()), max(40, ((i?.minHeight ?: 0) / d).roundToInt()))
   }
 
+  // Po aktualizacji aplikacji i po restarcie telefonu Android czyści widgety: inny znacznik oznacza rysowanie od nowa
+  private fun stamp(c: Context) = "${c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime}/${Settings.Global.getInt(c.contentResolver, Settings.Global.BOOT_COUNT, 0)}"
   // Zapis nowego wyglądu. Zwraca false, gdy w międzyczasie przyszło dotknięcie: wtedy obrazek z JS jest już nieaktualny.
   fun put(c: Context, id: Int, r: JSONObject, force: Boolean): Boolean = synchronized(lock) {
     if (pending(c).length() > 0) return false
-    val old = rec(c, id); val same = old != null && shown(old) == shown(r)
+    val old = rec(c, id); r.put("stamp", stamp(c)); val same = old != null && old.optString("stamp") == r.getString("stamp") && shown(old) == shown(r)
     prefs(c).edit().putString("w$id", r.toString()).apply()
     if (!same || force) apply(c, id, r)
     clean(c, id, r, old); true

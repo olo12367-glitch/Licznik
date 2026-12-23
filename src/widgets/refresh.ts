@@ -36,14 +36,15 @@ function spec(w: W, db: Db, T: string) {
 }
 const code = (k: keyof typeof MCI.glyphMap) => MCI.glyphMap[k];
 const icons = { ok: code('check-bold'), fail: code('close-thick'), party: code('party-popper'), heart: code('heart'), minus: code('minus'), plus: code('plus') };
-let queue: Promise<void> = Promise.resolve(), next: { db: Db; force: Set<number> } | null = null;
-// Kilka zapisów pod rząd daje jedno rysowanie, zawsze z najnowszych danych. force: narysuj na nowo także bez zmian (np. po aktualizacji aplikacji)
-export function refresh(db: Db, force?: number): Promise<void> {
+let queue: Promise<void> = Promise.resolve(), next: Db | null = null, all = false; const must = new Set<number>();
+// Kilka zapisów pod rząd daje jedno rysowanie, zawsze z najnowszych danych. force: narysuj wszystkie od nowa także bez zmian
+export function refresh(db: Db, force = false): Promise<void> {
   if (!Native) return queue;
-  if (next) { next.db = db; if (force) next.force.add(force); return queue; }
-  next = { db, force: new Set(force ? [force] : []) };
+  if (force) all = true; if (next) { next = db; return queue; }
+  next = db;
   return queue = queue.then(async () => {
-    const job = next!, T = today(); next = null; Native!.state(JSON.stringify({ theme: themes[job.db.settings.theme], icons, goals: popup(job.db, T) }));
-    for (const w of JSON.parse(Native!.list()) as W[]) try { await Native!.draw(JSON.stringify(spec(w, job.db, T)), job.force.has(w.id)); } catch (e) { console.warn('Widget', w.name, e); }
+    const d = next!, T = today(), l = JSON.parse(Native!.list()) as W[]; next = null; if (all) { all = false; l.forEach(w => must.add(w.id)); }
+    Native!.state(JSON.stringify({ theme: themes[d.settings.theme], icons, goals: popup(d, T) }));
+    for (const w of l) try { if (await Native!.draw(JSON.stringify(spec(w, d, T)), must.has(w.id))) must.delete(w.id); } catch (e) { console.warn('Widget', w.name, e); }
   }).catch(e => console.warn('Widgety', e));
 }

@@ -18,9 +18,11 @@ import { assign, forget, refresh } from './refresh';
 
 // Dotknięcie przy działającej aplikacji przychodzi jako sygnał, przy zamkniętej jako zadanie w tle; wpisy czekają w kolejce modułu
 Native?.addListener('wpis', drain);
+// React Native gubi część zadań przy zimnym starcie, więc każdy start sam odbiera wpisy i sprawdza wszystkie widgety
+if (!drain()) refresh(getDb());
 registerWidgetTaskHandler(async ({ widgetInfo, widgetAction }) => {
   if (widgetAction === 'WIDGET_DELETED') return forget(widgetInfo.widgetId);
-  drain(); await refresh(getDb(), widgetAction === 'WIDGET_CLICK' ? undefined : widgetInfo.widgetId); await remindersDone();
+  drain(); await refresh(getDb(), widgetAction !== 'WIDGET_CLICK'); await remindersDone();
 });
 
 function Shell({ children, clear }: { children: ReactNode; clear?: boolean }) {
@@ -34,7 +36,7 @@ function Goals({ name, on }: { name: string; on: (id: string) => void }) {
     {l.map(g => <Pick key={g.id} icon={g.icon} title={g.name} on={() => on(g.id)} />)}{l.length ? null : <Txt>{active(db).length ? 'Ten widget potrzebuje postanowienia z ilością lub czasem.' : 'Najpierw dodaj postanowienie w aplikacji.'}</Txt>}</>;
 }
 registerWidgetConfigurationScreen(({ widgetInfo, setResult }) => <SafeAreaProvider><Shell><Page>
-  <Goals name={widgetInfo.widgetName} on={id => { assign(widgetInfo.widgetId, id); refresh(getDb(), widgetInfo.widgetId).then(() => setResult('ok')); }} /><Btn kind="alt" label="Anuluj" on={() => setResult('cancel')} /></Page></Shell></SafeAreaProvider>);
+  <Goals name={widgetInfo.widgetName} on={id => { assign(widgetInfo.widgetId, id); refresh(getDb()).then(() => setResult('ok')); }} /><Btn kind="alt" label="Anuluj" on={() => setResult('cancel')} /></Page></Shell></SafeAreaProvider>);
 
 function Ask({ path }: { path: string }) {
   const { db, toast, win } = useStore(), [open, setOpen] = useState(true), close = useCallback(() => setOpen(false), []);
